@@ -38,7 +38,7 @@
 
 ```bash
 # 1. Клонируйте репозиторий
-git clone https://github.com/your-username/postgres-ha-cluster.git
+git clone https://github.com/RMagafurov/postgres-ha-cluster.git
 cd postgres-ha-cluster
 
 # 2. Создайте .env файл из примера
