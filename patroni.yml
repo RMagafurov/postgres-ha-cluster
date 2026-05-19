@@ -1,0 +1,104 @@
+scope: '{{ PATRONI_SCOPE }}'
+namespace: '{{ PATRONI_NAMESPACE }}'
+name: '{{ PATRONI_NAME }}'
+
+restapi:
+  listen: '{{ PATRONI_RESTAPI_LISTEN }}'
+  connect_address: '{{ PATRONI_RESTAPI_CONNECT_ADDRESS }}'
+
+etcd:
+  hosts:
+    - etcd1:2379
+    - etcd2:2379
+    - etcd3:2379
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 32MB
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        listen_addresses: '*'
+        max_connections: 100
+        max_prepared_transactions: 100
+        shared_buffers: 2GB
+        effective_cache_size: 5632MB
+        work_mem: 24MB
+        maintenance_work_mem: 409MB
+        wal_level: replica
+        hot_standby: on
+        max_wal_senders: 10
+        max_replication_slots: 10
+        wal_keep_size: 128MB
+        max_wal_size: 2GB
+        checkpoint_completion_target: 0.9
+        wal_buffers: 16MB
+        max_worker_processes: 4
+        max_parallel_workers: 4
+        max_parallel_workers_per_gather: 4
+        random_page_cost: 1.1
+        effective_io_concurrency: 200
+        autovacuum_max_workers: 3
+        autovacuum_naptime: 30s
+        log_min_duration_statement: 1000
+        
+  initdb:
+  - encoding: UTF8
+  - locale: en_US.UTF-8
+  - data-checksums
+  pg_hba:
+  - host all all 0.0.0.0/0 md5
+  - host replication replicator 0.0.0.0/0 md5
+
+postgresql:
+  listen: '{{ PATRONI_POSTGRESQL_LISTEN }}'
+  connect_address: '{{ PATRONI_POSTGRESQL_CONNECT_ADDRESS }}'
+  data_dir: '{{ PATRONI_POSTGRESQL_DATA_DIR }}'
+  bin_dir: '{{ PATRONI_POSTGRESQL_BIN_DIR }}'
+  authentication:
+    replication:
+      username: '{{ PATRONI_REPLICATION_USERNAME }}'
+      password: '{{ PATRONI_REPLICATION_PASSWORD }}'
+    superuser:
+      username: '{{ PATRONI_SUPERUSER_USERNAME }}'
+      password: '{{ PATRONI_SUPERUSER_PASSWORD }}'
+      #username: postgres
+      #password: ''
+  parameters:
+    # Эти параметры будут динамически управляться через DCS (etcd)
+    # Инициализируются значениями из bootstrap, но могут быть изменены через API
+    listen_addresses: '*'
+    port: 5432
+    max_connections: 100
+    max_prepared_transactions: 100
+    shared_buffers: 2GB
+    effective_cache_size: 5632MB
+    work_mem: 24MB
+    maintenance_work_mem: 409MB
+    wal_level: replica
+    hot_standby: on
+    max_wal_senders: 10
+    max_replication_slots: 10
+    wal_keep_size: 128MB
+    max_wal_size: 2GB
+    checkpoint_completion_target: 0.9
+    wal_buffers: 16MB
+    max_worker_processes: 4
+    max_parallel_workers: 4
+    max_parallel_workers_per_gather: 4
+    random_page_cost: 1.1
+    effective_io_concurrency: 200
+    autovacuum_max_workers: 3
+    autovacuum_naptime: 30s
+    log_min_duration_statement: 1000ms
+    log_checkpoints: on
+    log_connections: on
+    log_disconnections: on
+    log_lock_waits: on
+    idle_in_transaction_session_timeout: 60000
+    statement_timeout: 30000
+    lock_timeout: 5000

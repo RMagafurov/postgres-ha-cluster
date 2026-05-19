@@ -1,0 +1,262 @@
+services:
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.9
+    container_name: etcd1
+    command:
+      - etcd
+      - --name=etcd1
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd1:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd1:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-token=postgres-ha-cluster
+      - --initial-cluster-state=new
+      - --enable-v2=true
+    volumes:
+      - etcd1_data:/etcd-data
+    networks:
+      - pg_network
+
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.9
+    container_name: etcd2
+    command:
+      - etcd
+      - --name=etcd2
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd2:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd2:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-token=postgres-ha-cluster
+      - --initial-cluster-state=new
+      - --enable-v2=true
+    volumes:
+      - etcd2_data:/etcd-data
+    networks:
+      - pg_network
+
+  etcd3:
+    image: quay.io/coreos/etcd:v3.5.9
+    container_name: etcd3
+    command:
+      - etcd
+      - --name=etcd3
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd3:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd3:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-token=postgres-ha-cluster
+      - --initial-cluster-state=new
+      - --enable-v2=true
+    volumes:
+      - etcd3_data:/etcd-data
+    networks:
+      - pg_network
+      
+  patroni1:
+    image: postgres-patroni-cluster:latest
+    container_name: patroni1
+    environment:
+      # Имя узла
+      - PATRONI_NAME=patroni1
+      
+      # Кластер и etcd
+      - PATRONI_SCOPE=${SCOPE}
+      - PATRONI_NAMESPACE=${NAMESPACE}
+      - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
+      
+      # REST API
+      - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni1:8008
+      - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
+      
+      # PostgreSQL подключение
+      - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni1:5432
+      - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
+      - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
+      - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
+      
+      # Аутентификация
+      - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
+      - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
+      - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
+      - PATRONI_REPLICATION_PASSWORD=${PATRONI_REPLICATION_PASSWORD}
+    volumes:
+      - patroni1_data:/var/lib/postgresql/data
+    ports:
+      - "8008:8008"
+    depends_on:
+      - etcd1
+      - etcd2
+      - etcd3
+    networks:
+      - pg_network
+
+  patroni2:
+    image: postgres-patroni-cluster:latest
+    container_name: patroni2
+    environment:
+      # Имя узла
+      - PATRONI_NAME=patroni2
+      
+      # Кластер и etcd
+      - PATRONI_SCOPE=${SCOPE}
+      - PATRONI_NAMESPACE=${NAMESPACE}
+      - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
+      
+      # REST API
+      - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni2:8008
+      - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
+      
+      # PostgreSQL подключение
+      - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni2:5432
+      - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
+      - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
+      - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
+      
+      # Аутентификация
+      - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
+      - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
+      - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
+      - PATRONI_REPLICATION_PASSWORD=${PATRONI_REPLICATION_PASSWORD}
+      
+    volumes:
+      - patroni2_data:/var/lib/postgresql/data
+    ports:
+      - "8009:8008"
+    depends_on:
+      - etcd1
+      - etcd2
+      - etcd3
+    networks:
+      - pg_network
+
+  patroni3:
+    image: postgres-patroni-cluster:latest
+    container_name: patroni3
+    environment:
+      # Имя узла
+      - PATRONI_NAME=patroni3
+      
+      # Кластер и etcd
+      - PATRONI_SCOPE=${SCOPE}
+      - PATRONI_NAMESPACE=${NAMESPACE}
+      - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
+      
+      # REST API
+      - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni3:8008
+      - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
+      
+      # PostgreSQL подключение
+      - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni3:5432
+      - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
+      - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
+      - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
+      
+      # Аутентификация
+      - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
+      - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
+      - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
+      - PATRONI_REPLICATION_PASSWORD=${PATRONI_REPLICATION_PASSWORD}
+      
+    volumes:
+      - patroni3_data:/var/lib/postgresql/data
+    ports:
+      - "8010:8008"
+    depends_on:
+      - etcd1
+      - etcd2
+      - etcd3
+    networks:
+      - pg_network
+
+  pgbouncer:
+    image: edoburu/pgbouncer
+    container_name: pgbouncer
+    env_file:
+      - .env
+    #environment:
+      #- DB_USER=${PATRONI_SUPERUSER_USERNAME}
+      #- DB_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
+      
+    volumes:
+      - ./pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+      - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt
+    ports:
+      - "6432:6432"
+    depends_on:
+      - haproxy
+    networks:
+      - pg_network
+
+  haproxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.haproxy
+    image: haproxy_custom:2.6
+    container_name: haproxy
+    env_file:
+      - .env
+    environment:
+      - HAPROXY_STATS_USER=${HAPROXY_STATS_USER}
+      - HAPROXY_STATS_PASSWORD=${HAPROXY_STATS_PASSWORD}
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+      - "5433:5433"  # write
+      - "5434:5434"  # read
+      - "7000:7000"  # stats
+    depends_on:
+      - patroni1
+      - patroni2
+      - patroni3
+    networks:
+      - pg_network
+  haproxy2:
+    build:
+      context: .
+      dockerfile: Dockerfile.haproxy
+    image: haproxy_custom:2.6
+    container_name: haproxy2
+    env_file:
+      - .env
+    environment:
+      - HAPROXY_STATS_USER=${HAPROXY_STATS_USER}
+      - HAPROXY_STATS_PASSWORD=${HAPROXY_STATS_PASSWORD}
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+      - "5435:5433"       # write на втором HAProxy (хостовый порт 5435 -> внутренний 5433)
+      - "5436:5434"       # read на втором HAProxy
+      - "7001:7000"       # stats второго
+    depends_on:
+      - patroni1
+      - patroni2
+      - patroni3
+    networks:
+      - pg_network
+      
+volumes:
+  patroni1_data:
+    name: patroni1_data
+  patroni2_data:
+    name: patroni2_data
+  patroni3_data:
+    name: patroni3_data
+  etcd1_data:
+    name: etcd1_data
+  etcd2_data:
+    name: etcd2_data
+  etcd3_data:
+    name: etcd3_data
+    
+
+networks:
+  pg_network:
+    name: pg_network
+    driver: bridge
