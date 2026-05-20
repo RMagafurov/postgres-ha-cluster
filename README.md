@@ -48,11 +48,17 @@ make init
 # 3. Запустите кластер
 make up
 
-# 4. Синхронизируйте пользователей для PgBouncer
-make sync-pgbouncer
-
-# 5. Инициализируйте тестовую базу данных и таблицы
+# 4. Инициализируйте тестовую базу данных и таблицы
 make init-test-data
+
+# 5. Синхронизируйте пользователей для PgBouncer
+make sync-pgbouncer
 
 # 6. Проверьте статус
 make status
+
+# 7. Тестирование failover
+make test-failover
+
+# 8. Help PostgreSQL HA Cluster Makefile
+make help
