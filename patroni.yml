@@ -66,11 +66,8 @@ postgresql:
     superuser:
       username: '{{ PATRONI_SUPERUSER_USERNAME }}'
       password: '{{ PATRONI_SUPERUSER_PASSWORD }}'
-      #username: postgres
-      #password: ''
+
   parameters:
-    # Эти параметры будут динамически управляться через DCS (etcd)
-    # Инициализируются значениями из bootstrap, но могут быть изменены через API
     listen_addresses: '*'
     port: 5432
     max_connections: 100

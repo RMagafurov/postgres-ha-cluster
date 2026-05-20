@@ -8,40 +8,40 @@ RUN apt-get update && apt-get install -y \
     vim \
     locales
 
-# Генерируем нужную локаль
+# Generating the desired locale
 RUN echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen && locale-gen
 
-# Создаем виртуальное окружение
+# Creating a virtual environment
 RUN python3 -m venv /opt/patroni-venv
 
-# Устанавливаем необходимые пакеты в виртуальное окружение
+# Installing the necessary packages in the virtual environment
 RUN /opt/patroni-venv/bin/pip install --no-cache-dir psycopg2-binary
 RUN /opt/patroni-venv/bin/pip install --no-cache-dir patroni[etcd]
 RUN ln -s /opt/patroni-venv/bin/patroni_wale /usr/local/bin/patroni_wale
 
-# Создаем симлинк для удобства
+# Creating a symlink for convenience
 RUN ln -s /opt/patroni-venv/bin/patroni /usr/local/bin/patroni
 RUN ln -s /opt/patroni-venv/bin/patronictl /usr/local/bin/patronictl
 
-# Добавляем виртуальное окружение в PATH для пользователя postgres
+# Adding a virtual environment to the PATH for the postgres user
 ENV PATH="/opt/patroni-venv/bin:${PATH}"
 
-# Создаем директорию для данных
+# Creating a directory for the data
 RUN mkdir -p /var/lib/postgresql/data
 RUN chown -R postgres:postgres /var/lib/postgresql/data
 
-# Создаем директорию для конфига Patroni
+# Creating a directory for the Patroni config
 RUN mkdir -p /etc/patroni
 RUN chown postgres:postgres /etc/patroni
 
-# Копируем конфигурационный файл
+# Copy the configuration file
 COPY patroni.yml /etc/patroni/patroni.yml
 RUN chown postgres:postgres /etc/patroni/patroni.yml
 
-# Переключаемся на пользователя postgres
+# Switching to a postgres user
 USER postgres
 
-# Добавляем PATH для пользователя postgres
+# Adding a PATH for the postgres user
 ENV PATH="/opt/patroni-venv/bin:${PATH}"
 
 EXPOSE 5432 8008

@@ -63,10 +63,10 @@ services:
     image: postgres-patroni-cluster:latest
     container_name: patroni1
     environment:
-      # Имя узла
+      # Node name
       - PATRONI_NAME=patroni1
       
-      # Кластер и etcd
+      # Cluster and etcd
       - PATRONI_SCOPE=${SCOPE}
       - PATRONI_NAMESPACE=${NAMESPACE}
       - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
@@ -75,13 +75,13 @@ services:
       - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni1:8008
       - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
       
-      # PostgreSQL подключение
+      # PostgreSQL connection
       - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni1:5432
       - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
       - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
       - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
       
-      # Аутентификация
+      # Authentication
       - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
       - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
       - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
@@ -101,25 +101,19 @@ services:
     image: postgres-patroni-cluster:latest
     container_name: patroni2
     environment:
-      # Имя узла
       - PATRONI_NAME=patroni2
-      
-      # Кластер и etcd
       - PATRONI_SCOPE=${SCOPE}
       - PATRONI_NAMESPACE=${NAMESPACE}
       - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
       
-      # REST API
       - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni2:8008
       - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
       
-      # PostgreSQL подключение
       - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni2:5432
       - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
       - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
       - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
       
-      # Аутентификация
       - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
       - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
       - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
@@ -140,25 +134,21 @@ services:
     image: postgres-patroni-cluster:latest
     container_name: patroni3
     environment:
-      # Имя узла
+
       - PATRONI_NAME=patroni3
       
-      # Кластер и etcd
       - PATRONI_SCOPE=${SCOPE}
       - PATRONI_NAMESPACE=${NAMESPACE}
       - PATRONI_ETCD_HOSTS=${PATRONI_ETCD_HOSTS}
       
-      # REST API
       - PATRONI_RESTAPI_CONNECT_ADDRESS=patroni3:8008
       - PATRONI_RESTAPI_LISTEN=0.0.0.0:8008
       
-      # PostgreSQL подключение
       - PATRONI_POSTGRESQL_CONNECT_ADDRESS=patroni3:5432
       - PATRONI_POSTGRESQL_LISTEN=0.0.0.0:5432
       - PATRONI_POSTGRESQL_DATA_DIR=/var/lib/postgresql/data/pgdata
       - PATRONI_POSTGRESQL_BIN_DIR=/usr/lib/postgresql/15/bin
       
-      # Аутентификация
       - PATRONI_SUPERUSER_USERNAME=${PATRONI_SUPERUSER_USERNAME}
       - PATRONI_SUPERUSER_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
       - PATRONI_REPLICATION_USERNAME=${PATRONI_REPLICATION_USERNAME}
@@ -180,9 +170,6 @@ services:
     container_name: pgbouncer
     env_file:
       - .env
-    #environment:
-      #- DB_USER=${PATRONI_SUPERUSER_USERNAME}
-      #- DB_PASSWORD=${PATRONI_SUPERUSER_PASSWORD}
       
     volumes:
       - ./pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
@@ -231,9 +218,9 @@ services:
     volumes:
       - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
     ports:
-      - "5435:5433"       # write на втором HAProxy (хостовый порт 5435 -> внутренний 5433)
-      - "5436:5434"       # read на втором HAProxy
-      - "7001:7000"       # stats второго
+      - "5435:5433"       # write on the second HAProxy (host port 5435 -> internal port 5433)
+      - "5436:5434"       # read on the second HAProxy
+      - "7001:7000"       # stats of the second
     depends_on:
       - patroni1
       - patroni2

@@ -1,4 +1,4 @@
 FROM haproxy:2.6
 
-# Создание директории для admin.sock
+# Creating a directory for admin.sock
 RUN mkdir -p /tmp/haproxy-run && chmod 755 /tmp/haproxy-run

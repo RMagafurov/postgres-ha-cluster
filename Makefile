@@ -2,7 +2,7 @@
 # PostgreSQL HA Cluster Makefile
 # ============================================
 
-# Загрузка переменных из .env
+# Loading variables from .env if the file exists
 -include .env
 export
 
@@ -364,7 +364,7 @@ show-scram:
 # etcd Cluster Management
 # ============================================
 
-# Проверка здоровья всех узлов etcd
+# Checking the health of all etcd nodes
 etcd-health:
 	@echo "============================================================"
 	@echo "etcd Cluster Health Check:"
@@ -375,7 +375,7 @@ etcd-health:
 	done
 	@echo "============================================================"
 
-# Статус кластера etcd
+# ETCD cluster status
 etcd-status:
 	@echo "============================================================"
 	@echo "etcd Cluster Status:"
@@ -383,7 +383,7 @@ etcd-status:
 	@docker exec etcd1 etcdctl endpoint status --cluster -w table 2>/dev/null || echo "etcd not running"
 	@echo "============================================================"
 
-# Члены кластера etcd
+# ETCD cluster members
 etcd-members:
 	@echo "============================================================"
 	@echo "etcd Cluster Members:"
@@ -391,7 +391,7 @@ etcd-members:
 	@docker exec etcd1 etcdctl member list -w table 2>/dev/null || echo "etcd not running"
 	@echo "============================================================"
 
-# Проверка лидера etcd
+# Checking the etcd leader
 etcd-leader:
 	@echo "============================================================"
 	@echo "etcd Cluster Leader:"
@@ -399,7 +399,7 @@ etcd-leader:
 	@docker exec etcd1 etcdctl endpoint status --cluster -w table 2>/dev/null | awk -F'|' 'NR>1 && $$6 ~ /true/ {gsub(/^[ \t]+|[ \t]+$$/, "", $$2); gsub(/^[ \t]+|[ \t]+$$/, "", $$3); print "  Leader endpoint: " $$2 "\n  Leader ID: " $$3}'
 	@echo "============================================================"
 
-# Тест записи/чтения в etcd
+# etcd write/read test
 etcd-test-rw:
 	@echo "============================================================"
 	@echo "Testing etcd Read/Write Operations:"
@@ -418,7 +418,7 @@ etcd-test-rw:
 	docker exec etcd1 etcdctl del $$TEST_KEY >/dev/null && echo "  ✅ Cleanup successful" || echo "  ⚠️  Cleanup failed"
 	@echo "============================================================"
 
-# Проверка кворума etcd
+# Checking the etcd quorum
 etcd-quorum:
 	@echo "============================================================"
 	@echo "etcd Cluster Quorum Check:"
@@ -434,7 +434,7 @@ etcd-quorum:
 	fi
 	@echo "============================================================"
 
-# Полная диагностика etcd
+# Complete etcd diagnostics
 etcd-diagnostic:
 	@echo "============================================================"
 	@echo "etcd FULL DIAGNOSTIC"
@@ -450,7 +450,7 @@ etcd-diagnostic:
 	@$(MAKE) --no-print-directory etcd-test-rw
 
 
-# Тест отказоустойчивости etcd
+# etcd fault tolerance test
 etcd-failover-test:
 	@echo "============================================================"
 	@echo "Testing etcd Failover (stopping leader)"
