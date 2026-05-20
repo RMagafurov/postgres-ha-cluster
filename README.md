@@ -63,7 +63,35 @@ flowchart TD
     P3 -.->|state sync| E3
 ```
 
+Brief explanation:
+
+**Two HAProxy instances** – provide load balancing and failover.
+HAProxy1 serves ports 5433 (write) and 5434 (read); HAProxy2 serves 5435 (write) and 5436 (read) as a backup.
+
+**PgBouncer** – connection pooler that only uses HAProxy1 (demonstration purpose).
+In production, a second PgBouncer would be added for full redundancy.
+
+**Patroni** – manages PostgreSQL: elects a master, handles failover, and exposes REST API (/master, /replica) for HAProxy health checks.
+
+**PostgreSQL replication** – asynchronous streaming from the master to replicas.
+
+**etcd** – distributed key‑value store used by Patroni for cluster state coordination (dashed lines indicate control/data exchange, not client traffic).
+
 **English** | [Русский](#русская-версия)
+
+### 📸 Screenshots
+
+**`make status` – full cluster health overview**
+
+![Status](docs/screenshots/status.png)
+
+**`make test-failover` – automatic master failover**
+
+![Failover](docs/screenshots/failover.png)
+
+**`make test-pgbouncer-pooling` – connection pooling demonstration**
+
+![Pooling](docs/screenshots/pooling.png)
 
 ---
 
@@ -175,7 +203,7 @@ Create `.env` from `.env.example`. Key variables:
 | `NETWORK_NAME` | Docker network name (must match docker-compose.yml) |
 
 
-### Repository Structure
+### 📁 Repository Structure
 
 ```
 postgres-ha-cluster/
@@ -214,6 +242,20 @@ Distributed under the MIT License. See LICENSE for more information.
 
 Полностью автоматизированный отказоустойчивый кластер PostgreSQL, развёрнутый в Docker Compose.  
 Компоненты: **Patroni** + **etcd** (координация), **HAProxy** (балансировка и failover), **PgBouncer** (пул соединений).
+
+Краткое пояснение:
+
+**Два HAProxy** – обеспечивают балансировку и отказоустойчивость.
+HAProxy1 обслуживает порты 5433 (запись) и 5434 (чтение); HAProxy2 – порты 5435 (запись) и 5436 (чтение) как резервный.
+
+**PgBouncer** – пул соединений, использует только HAProxy1 (демонстрация).
+В production для полной надёжности добавляют второй PgBouncer.
+
+**Patroni** – управляет PostgreSQL: выбирает мастера, обрабатывает failover, предоставляет REST API (/master, /replica) для проверок HAProxy.
+
+**Репликация PostgreSQL** – асинхронная потоковая от мастера к репликам.
+
+**etcd** – распределённое хранилище для координации состояния кластера (пунктирные линии — обмен данными управления, не клиентский трафик).
 
 ### 🎯 Особенности
 
@@ -270,7 +312,7 @@ make help
 
 ### 📋 Команды управления (через Makefile)
 
-| Command | Description |
+| Команда | Описание |
 |---------|-------------|
 | `make status` | Полный статус кластера (Patroni, etcd, HAProxy, PgBouncer) |
 | `make health` | Быстрые проверки здоровья |
@@ -308,17 +350,17 @@ make status
 
 Создайте .env из .env.example. Основные переменные:
 
-| Variable | Purpose |
-|----------|---------|
-| `PATRONI_SUPERUSER_USERNAME` | Администратор PostgreSQL |
-| `PATRONI_SUPERUSER_PASSWORD` | Пароль администратор |
-| `PATRONI_REPLICATION_USERNAME` | Пользователь репликации |
-| `PATRONI_REPLICATION_PASSWORD` | Пароль репликации |
-| `SCOPE` | Имя кластера Patroni |
+| Переменная | Назначение                                              |
+|----------|---------------------------------------------------------|
+| `PATRONI_SUPERUSER_USERNAME` | Администратор PostgreSQL                                |
+| `PATRONI_SUPERUSER_PASSWORD` | Пароль администратора                                   |
+| `PATRONI_REPLICATION_USERNAME` | Пользователь репликации                                 |
+| `PATRONI_REPLICATION_PASSWORD` | Пароль репликации                                       |
+| `SCOPE` | Имя кластера Patroni                                    |
 | `NETWORK_NAME` | Имя Docker сети (должно совпадать с docker-compose.yml) |
 
 
-### Структура репозитория
+### 📁 Структура репозитория
 
 ```
 postgres-ha-cluster/
