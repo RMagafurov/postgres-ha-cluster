@@ -3,7 +3,7 @@
 # ============================================
 
 # Загрузка переменных из .env
-include .env
+-include .env
 export
 
 .PHONY: help build up down restart status logs ps
@@ -96,6 +96,13 @@ build:
 	@echo "Image built successfully"
 
 up: build
+	@if [ ! -f pgbouncer/userlist.txt ]; then \
+		echo "⚠️  pgbouncer/userlist.txt not found. Creating minimal version..."; \
+		mkdir -p pgbouncer; \
+		echo "\"admin\" \"$(PATRONI_SUPERUSER_PASSWORD)\"" > pgbouncer/userlist.txt; \
+		echo "\"replicator\" \"$(PATRONI_REPLICATION_PASSWORD)\"" >> pgbouncer/userlist.txt; \
+		echo "✅ Created. Run 'make sync-pgbouncer' after cluster starts."; \
+	fi
 	@echo "Starting PostgreSQL HA cluster..."
 	@if [ ! -f .env ]; then \
 		echo "Error: .env file not found!"; \
@@ -530,8 +537,21 @@ test-failover:
 	docker stop $$CURRENT_MASTER; \
 	echo "⏳ Waiting for failover (20 seconds)..."; \
 	sleep 20; \
-	echo "New cluster state:"; \
-	docker exec patroni2 patronictl -c /etc/patroni/patroni.yml list; \
+	WORKING_NODE=$$(docker ps --format '{{.Names}}' | grep -E 'patroni[123]' | head -1); \
+	echo "New cluster state (via $$WORKING_NODE):"; \
+	docker exec $$WORKING_NODE patronictl -c /etc/patroni/patroni.yml list; \
+	echo "Testing write operation via HAProxy after failover..."; \
+	TEST_VALUE="failover_test_$$(date +%s)"; \
+	if docker run --rm --network $(NETWORK_NAME) -e PGPASSWORD=$(PATRONI_SUPERUSER_PASSWORD) postgres:15 psql -h haproxy -p 5433 -U admin -d testdb -c "INSERT INTO users (username, email) VALUES ('$$TEST_VALUE', '$$TEST_VALUE@test.com') ON CONFLICT DO NOTHING" 2>/dev/null; then \
+		echo "✅ Write successful - new master is accepting writes."; \
+	else \
+		echo "❌ Write failed - cluster not healthy after failover."; \
+	fi; \
+	echo "Restarting old master node..."; \
+	docker start $$CURRENT_MASTER; \
+	sleep 5; \
+	echo "Final cluster state (after restart):"; \
+	docker exec $$WORKING_NODE patronictl -c /etc/patroni/patroni.yml list; \
 	echo "✅ Failover test completed"
 
 test-write:

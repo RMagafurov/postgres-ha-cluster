@@ -1,0 +1,3 @@
+ "admin" "SCRAM-SHA-256$4096:CFgu+9e5gwW7VVmChIjCFw==$wcxN4U3jctlG6mDqIjXrm5xuddQzZciJAngqiKuscPo=:c53RSZjKq8pH36Xmy9XNvqfiu6t6v6uTbnCLkChbrtc="
+ "replicator" "SCRAM-SHA-256$4096:Ta2TYsts2Zs30IuU/xLZPA==$9BZzsm4vT6yBFsI/EH4+OV8lcUwYTthP77ijJeR0VBs=:Iku1DQYG0wM8amUcKDV5DwfMJCdhJys7QGM4YdJyvsE="
+
