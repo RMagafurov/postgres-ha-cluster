@@ -8,6 +8,8 @@
 [![PgBouncer](https://img.shields.io/badge/PgBouncer-1.20-326C6C?logo=postgresql&logoColor=white)](https://www.pgbouncer.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+### 🏗️ Architecture
+
 ```mermaid
 flowchart TD
     Client[("Clients / Applications")]
@@ -78,10 +80,6 @@ Components: **Patroni** + **etcd** (coordination), **HAProxy** (load balancing &
 - ✅ **Connection pooling** – PgBouncer with separate pools for write and read.
 - ✅ **Full automation** – Makefile for management, monitoring, backups, testing.
 - ✅ **etcd monitoring** – health, quorum, leader checks, failover tests.
-
-### 🏗️ Architecture
-
- ![Architecture](docs/architecture.png)
 
 
 **Components:**
@@ -226,9 +224,6 @@ Distributed under the MIT License. See LICENSE for more information.
 - ✅ **Полная автоматизация** – Makefile для управления, мониторинга, бэкапов, тестирования.
 - ✅ **Мониторинг etcd** – проверка здоровья, кворума, лидера, тесты отказоустойчивости.
 
-### 🏗️ Архитектура
-
-![Architecture](docs/architecture.png)
 
 **Компоненты:**
 - **etcd** (3 узла) – распределённое хранилище состояния кластера (лидер, реплики, конфигурация).
