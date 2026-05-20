@@ -8,6 +8,59 @@
 [![PgBouncer](https://img.shields.io/badge/PgBouncer-1.20-326C6C?logo=postgresql&logoColor=white)](https://www.pgbouncer.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+```mermaid
+flowchart TD
+    Client[("Клиенты / Приложения")]
+
+    subgraph Balancers [Балансировщики]
+        HA1[HAProxy1<br>write:5433 / read:5434 / stats:7000]
+        HA2[HAProxy2<br>write:5435 / read:5436 / stats:7001]
+    end
+
+    subgraph PgBouncerLayer [PgBouncer]
+        PB[PgBouncer :6432<br>pools:<br>testdb_write → HA1:5433<br>testdb_read → HA1:5434]
+    end
+
+    subgraph PatroniPostgres [Patroni + PostgreSQL]
+        direction LR
+        P1[patroni1<br>мастер :5432<br>/master 200]
+        P2[patroni2<br>реплика :5432<br>/replica 200]
+        P3[patroni3<br>реплика :5432<br>/replica 200]
+    end
+
+    subgraph Etcd [etcd Cluster (3 узла)]
+        E1[etcd1 :2379]
+        E2[etcd2 :2379]
+        E3[etcd3 :2379]
+    end
+
+    Client -->|прямое| HA1
+    Client -->|прямое| HA2
+    Client -->|через пул| PB
+
+    PB -->|только HA1| HA1
+
+    HA1 -->|check /master| P1
+    HA1 -->|check /replica| P2
+    HA1 -->|check /replica| P3
+    HA2 -->|check /master| P1
+    HA2 -->|check /replica| P2
+    HA2 -->|check /replica| P3
+
+    P1 -->|репликация| P2
+    P1 -->|репликация| P3
+
+    P1 -.->|чтение/запись состояния| E1
+    P1 -.->|чтение/запись состояния| E2
+    P1 -.->|чтение/запись состояния| E3
+    P2 -.->|чтение/запись состояния| E1
+    P2 -.->|чтение/запись состояния| E2
+    P2 -.->|чтение/запись состояния| E3
+    P3 -.->|чтение/запись состояния| E1
+    P3 -.->|чтение/запись состояния| E2
+    P3 -.->|чтение/запись состояния| E3
+```
+
 **English** | [Русский](#русская-версия)
 
 ---
@@ -29,6 +82,7 @@ Components: **Patroni** + **etcd** (coordination), **HAProxy** (load balancing &
 ### 🏗️ Architecture
 
  ![Architecture](docs/architecture.png)
+
 
 **Components:**
 - **etcd** (3 nodes) – distributed storage for cluster state (leader, replicas, configuration).
