@@ -245,7 +245,7 @@ Distributed under the MIT License. See LICENSE for more information.
 Полностью автоматизированный отказоустойчивый кластер PostgreSQL, развёрнутый в Docker Compose.  
 Компоненты: **Patroni** + **etcd** (координация), **HAProxy** (балансировка и failover), **PgBouncer** (пул соединений).
 
-Краткое пояснение к [диаграмме](#Architecture):
+Краткое пояснение к [диаграмме](#Brief explanation:):
 
 **Два HAProxy** – обеспечивают балансировку и отказоустойчивость.
 HAProxy1 обслуживает порты 5433 (запись) и 5434 (чтение); HAProxy2 – порты 5435 (запись) и 5436 (чтение) как резервный.
