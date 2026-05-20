@@ -77,8 +77,6 @@ In production, a second PgBouncer would be added for full redundancy.
 
 **etcd** – distributed key‑value store used by Patroni for cluster state coordination (dashed lines indicate control/data exchange, not client traffic).
 
-**English** | [Русский](#русская-версия)
-
 ### 📸 Screenshots
 
 **`make status` – full cluster health overview**
@@ -92,6 +90,10 @@ In production, a second PgBouncer would be added for full redundancy.
 **`make test-pgbouncer-pooling` – connection pooling demonstration**
 
 ![Pooling](docs/screenshots/pooling.png)
+
+
+
+**English** | [Русский](#русская-версия)
 
 ---
 
