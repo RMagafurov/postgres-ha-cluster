@@ -41,6 +41,10 @@ Components: **Patroni** + **etcd** (coordination), **HAProxy** (load balancing &
   - `testdb_write` → HAProxy:5433 (master)
   - `testdb_read`  → HAProxy:5434 (replicas)
 
+> **Note:** In this demonstration, PgBouncer uses only the first HAProxy. For production‑grade fault tolerance, you would either:
+> - add a second PgBouncer instance pointing to the second HAProxy, or
+> - define additional pools (`testdb_write2`/`testdb_read2`) and place both HAProxy behind a load balancer.
+
 ### 🚀 Quick Start
 ```bash
 # 1. Clone the repository
@@ -182,6 +186,8 @@ Distributed under the MIT License. See LICENSE for more information.
 - **PgBouncer** (1 экземпляр) – пул соединений с двумя логическими БД:
   - `testdb_write` → HAProxy:5433 (мастер)
   - `testdb_read`  → HAProxy:5434 (реплики)
+
+> **Примечание:** В демонстрационной конфигурации PgBouncer использует только первый HAProxy. Для production-отказоустойчивости следует добавить второй PgBouncer (или второй набор пулов) и разместить оба HAProxy за балансировщиком.
 
 ### 🚀 Быстрый старт
 
