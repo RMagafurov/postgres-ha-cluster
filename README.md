@@ -227,6 +227,15 @@ postgres-ha-cluster/
 
 ```
 
+### ✅ Tested On
+
+- **OS:** RED OS 8.0 (RHEL‑based)
+- **Hypervisor:** Microsoft Hyper‑V (virtual machine)
+- **Docker Engine:** 20.10+
+- **Docker Compose:** 2.0+
+
+All tests (starting the cluster, failover, connection pooling) were performed in this environment.
+
 ### 📄 License
 
 Distributed under the MIT License. See LICENSE for more information.
@@ -372,6 +381,14 @@ postgres-ha-cluster/
 
 ```
 
+### ✅ Тестирование
+
+- **ОС:** РЕД ОС 8.0 (совместима с RHEL)
+- **Гипервизор:** Microsoft Hyper‑V (виртуальная машина)
+- **Docker Engine:** 20.10+
+- **Docker Compose:** 2.0+
+
+Все проверки (запуск кластера, отказоустойчивость, пулинг соединений) выполнены в этом окружении.
 
 ### 📄 License
 
