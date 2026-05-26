@@ -227,6 +227,9 @@ postgres-ha-cluster/
 
 ```
 
+### ⚠️ Known Limitations
+- ***PgBouncer uses only first HAProxy*** – For simplicity, PgBouncer is configured to point only to haproxy-write and haproxy-read. High availability of the pooler itself is not implemented in this demo.
+
 ### ✅ Tested On
 
 - **OS:** RED OS 8.0 (RHEL‑based)
@@ -380,6 +383,9 @@ postgres-ha-cluster/
   └── backups/              (создаётся автоматически для дампов)
 
 ```
+
+### ⚠️ Известные ограничения
+- **PgBouncer использует только первый HAProxy** – для простоты PgBouncer настроен только на haproxy-write и haproxy-read. Высокая доступность самого пулера в данной демонстрации не реализована.
 
 ### ✅ Тестирование
 
