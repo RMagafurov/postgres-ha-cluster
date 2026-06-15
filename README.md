@@ -130,7 +130,7 @@ Components: **Patroni** + **etcd** (coordination), **HAProxy** (load balancing &
 ### 🚀 Quick Start
 ```bash
 # 1. Clone the repository
-git clone https://github.com/RMagafurov/postgres-ha-cluster.git
+git clone https://github.com/RMagafurov/postgres-ha-docker.git
 cd postgres-ha-cluster
 
 # 2. Create .env file from example
@@ -286,7 +286,7 @@ Distributed under the MIT License. See LICENSE for more information.
 
 ```bash
 # 1. Клонируйте репозиторий
-git clone https://github.com/RMagafurov/postgres-ha-cluster.git
+git clone https://github.com/RMagafurov/postgres-ha-docker.git
 cd postgres-ha-cluster
 
 # 2. Создайте .env файл из примера
