@@ -241,14 +241,14 @@ All tests (starting the cluster, failover, connection pooling) were performed in
 
 ### 📄 License
 
-Distributed under the MIT License. See LICENSE for more information.
+Distributed under the MIT License. See [LICENSE](LICENSE) file for more information.
 
 ### 🙏 Acknowledgements
 
-* Patroni — PostgreSQL HA management.
-* etcd — distributed key-value store.
-* HAProxy — TCP/HTTP load balancer.
-* PgBouncer — connection pooler.
+- [Patroni](https://github.com/zalando/patroni) – PostgreSQL HA management.
+- [etcd](https://github.com/etcd-io/etcd) – distributed key‑value store.
+- [HAProxy](https://www.haproxy.org/) – TCP/HTTP load balancer.
+- [PgBouncer](https://www.pgbouncer.org/) – connection pooler.
 
 ---
 
@@ -398,11 +398,11 @@ postgres-ha-cluster/
 
 ### 📄 License
 
-Распространяется под лицензией MIT. См. файл LICENSE.
+Распространяется под лицензией MIT. Подробнее в файле [LICENSE](LICENSE)
 
 ### 🙏 Благодарности
 
-* Patroni — управление HA PostgreSQL.
-* etcd — распределённое хранилище.
-* HAProxy — балансировщик.
-* PgBouncer — пул соединений.
+- [Patroni](https://github.com/zalando/patroni) – управление HA PostgreSQL.
+- [etcd](https://github.com/etcd-io/etcd) – распределённое хранилище.
+- [HAProxy](https://www.haproxy.org/) – балансировщик.
+- [PgBouncer](https://www.pgbouncer.org/) – пул соединений.
